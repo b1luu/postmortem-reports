@@ -1,0 +1,18 @@
+{
+  "id": "profile_table_lock_after_copy_release",
+  "category": "misleading_change",
+  "log": [
+    "2026-07-08T17:00:00Z [profile] INFO release 2.9.1 rolled out, text changes only",
+    "2026-07-08T17:12:00Z [profile-db] WARN analytics query 8841 has held a table lock for 600s",
+    "2026-07-08T17:12:30Z [profile] ERROR request timed out waiting for lock in profile-db",
+    "2026-07-08T17:16:00Z [pagerduty] alert fired sev2 profile errors",
+    "2026-07-08T17:20:00Z [profile-db] INFO query 8841 cancelled",
+    "2026-07-08T17:20:30Z [profile] INFO recovered"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": []
+  },
+  "rationale": "The timeouts are waiting on the lock held by query 8841, and cancelling the query fixed it. The release changed only text."
+}

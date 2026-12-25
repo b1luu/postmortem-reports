@@ -79,6 +79,12 @@ jobs:
       - name: Run eval suite
         run: python -m pytest tests/test_eval.py -s
 
+      # Kept out of pytest: a snapshot would kill almost any mutant and inflate
+      # the mutation score. If a change moves these numbers on purpose, regenerate
+      # the file with --out so the before/after shows up in the diff.
+      - name: Check heuristic root-cause baseline
+        run: python -m evals.run --mode heuristic --check evals/baseline/heuristic.json
+
   mutation:
     name: Random mutation testing
     needs: test

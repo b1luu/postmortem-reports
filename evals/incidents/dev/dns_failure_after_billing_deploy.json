@@ -1,0 +1,16 @@
+{
+  "id": "dns_failure_after_billing_deploy",
+  "category": "misleading_change",
+  "log": [
+    "2026-05-01T10:00:00Z [billing] INFO deploy v9 complete",
+    "2026-05-01T10:25:00Z [dns] ERROR zone transfer failed, serving SERVFAIL",
+    "2026-05-01T10:26:00Z [web] ERROR upstream lookup timeout",
+    "2026-05-01T10:28:00Z [pagerduty] alert fired sev2"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": []
+  },
+  "rationale": "Billing has no logged link to DNS. The zone transfer failure is first and explains the web timeouts."
+}

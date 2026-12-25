@@ -1,0 +1,286 @@
+{
+  "model": null,
+  "mode": "heuristic",
+  "dev": {
+    "totals": {
+      "trigger_accuracy": {
+        "hits": 7,
+        "of": 16,
+        "rate": 0.438
+      },
+      "trigger_accuracy_named": {
+        "hits": 7,
+        "of": 13,
+        "rate": 0.538
+      },
+      "trigger_accuracy_null": {
+        "hits": 0,
+        "of": 3,
+        "rate": 0.0
+      },
+      "evidence_precision": {
+        "hits": 30,
+        "of": 30,
+        "rate": 1.0
+      },
+      "evidence_recall": {
+        "hits": 24,
+        "of": 27,
+        "rate": 0.889
+      }
+    },
+    "incidents": [
+      {
+        "id": "auth_clock_skew",
+        "category": "failure_no_change",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "cart_and_pricing_both_deployed",
+        "category": "no_clear_cause",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": null,
+        "evidence": [
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "database_io_error_logged_after_api",
+        "category": "out_of_order",
+        "correct": true,
+        "trigger": "e3",
+        "expected_trigger": [
+          "e3"
+        ],
+        "evidence": [
+          "e3",
+          "e0",
+          "e1"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "dns_failure_after_billing_deploy",
+        "category": "misleading_change",
+        "correct": false,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "email_poison_message",
+        "category": "failure_no_change",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "export_credentials_expired",
+        "category": "missing_alert",
+        "correct": true,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e0",
+          "e1"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "nightly_report_unknown_error",
+        "category": "no_clear_cause",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": null,
+        "evidence": [
+          "e1"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "orders_disk_full_near_marketing_deploy",
+        "category": "misleading_change",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "payments_gateway_timeout_config",
+        "category": "clear_change",
+        "correct": true,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "proxy_ca_bundle_mixed_offsets",
+        "category": "out_of_order",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e0",
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "resizer_memory_leak_after_release",
+        "category": "clear_change",
+        "correct": false,
+        "trigger": "e3",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e3",
+          "e4"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "search_column_dropped_by_migration",
+        "category": "clear_change",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e0",
+          "e1"
+        ],
+        "evidence": [
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "simultaneous_503s",
+        "category": "no_clear_cause",
+        "correct": false,
+        "trigger": "e0",
+        "expected_trigger": null,
+        "evidence": [
+          "e0",
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "sms_provider_outage_after_own_deploy",
+        "category": "misleading_change",
+        "correct": false,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "switch_uplink_down_after_feature_flag",
+        "category": "misleading_change",
+        "correct": false,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "heuristic"
+      },
+      {
+        "id": "webhook_signature_broken_by_deploy",
+        "category": "missing_alert",
+        "correct": true,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "heuristic"
+      }
+    ]
+  },
+  "heldout": {
+    "totals": {
+      "trigger_accuracy": {
+        "hits": 2,
+        "of": 8,
+        "rate": 0.25
+      },
+      "trigger_accuracy_named": {
+        "hits": 2,
+        "of": 6,
+        "rate": 0.333
+      },
+      "trigger_accuracy_null": {
+        "hits": 0,
+        "of": 2,
+        "rate": 0.0
+      },
+      "evidence_precision": {
+        "hits": 10,
+        "of": 10,
+        "rate": 1.0
+      },
+      "evidence_recall": {
+        "hits": 8,
+        "of": 11,
+        "rate": 0.727
+      }
+    }
+  }
+}

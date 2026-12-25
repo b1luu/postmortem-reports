@@ -1,0 +1,18 @@
+{
+  "id": "simultaneous_503s",
+  "category": "no_clear_cause",
+  "log": [
+    "2026-05-22T12:00:03Z [web] ERROR 503 service unavailable",
+    "2026-05-22T12:00:03Z [mobile-api] ERROR 503 service unavailable",
+    "2026-05-22T12:00:03Z [partner-api] ERROR 503 service unavailable",
+    "2026-05-22T12:03:00Z [pagerduty] alert fired sev1 multiple services",
+    "2026-05-22T12:09:00Z [web] INFO recovered",
+    "2026-05-22T12:09:00Z [mobile-api] INFO recovered"
+  ],
+  "labels": {
+    "trigger": null,
+    "evidence_required": [],
+    "evidence_optional": []
+  },
+  "rationale": "Three services failed in the same second and recovered on their own. That points to something shared, but nothing in the log says what."
+}

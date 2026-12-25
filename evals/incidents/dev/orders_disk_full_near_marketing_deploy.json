@@ -1,0 +1,19 @@
+{
+  "id": "orders_disk_full_near_marketing_deploy",
+  "category": "misleading_change",
+  "log": [
+    "2026-05-11T11:00:00Z [orders-db] WARN data volume 94% full",
+    "2026-05-11T11:20:00Z [marketing-site] INFO deploy v77 complete",
+    "2026-05-11T11:31:00Z [orders-db] ERROR write failed: no space left on device",
+    "2026-05-11T11:31:15Z [orders-api] ERROR could not insert order: orders-db write failed",
+    "2026-05-11T11:34:00Z [pagerduty] alert fired sev1 order creation",
+    "2026-05-11T11:52:00Z [orders-db] INFO data volume expanded to 2TB",
+    "2026-05-11T11:53:00Z [orders-api] INFO recovered, orders accepted"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e0", "e2", "e3"],
+    "evidence_optional": []
+  },
+  "rationale": "The volume was already 94% full before the marketing deploy, and the failure is running out of space. The marketing site does not touch the orders database."
+}

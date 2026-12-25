@@ -1,0 +1,18 @@
+{
+  "id": "auth_clock_skew",
+  "category": "failure_no_change",
+  "log": [
+    "2026-05-20T02:10:00Z [auth] WARN clock offset 412s from time source",
+    "2026-05-20T02:11:30Z [auth] ERROR token rejected: issued in the future",
+    "2026-05-20T02:12:00Z [web] ERROR login failed for 31% of users",
+    "2026-05-20T02:15:00Z [pagerduty] alert fired sev1 login success rate",
+    "2026-05-20T02:26:00Z [auth] INFO clock corrected, offset 0s",
+    "2026-05-20T02:27:00Z [web] INFO logins back to normal"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e0", "e1"],
+    "evidence_optional": ["e2"]
+  },
+  "rationale": "Tokens 'issued in the future' are the direct result of the clock offset logged first, and correcting the clock fixed it."
+}

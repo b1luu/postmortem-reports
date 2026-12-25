@@ -1,0 +1,19 @@
+{
+  "id": "broker_disk_fault_after_geo_deploy",
+  "category": "misleading_change",
+  "log": [
+    "2026-07-06T10:00:00Z [geo] INFO deploy v31 complete",
+    "2026-07-06T10:09:00Z [kafka-broker-3] ERROR disk controller fault, leaving cluster",
+    "2026-07-06T10:09:20Z [order-events] ERROR produce failed: broker kafka-broker-3 not available",
+    "2026-07-06T10:10:00Z [fulfillment] WARN no order events received for 40s",
+    "2026-07-06T10:12:00Z [pagerduty] alert fired sev2 order events",
+    "2026-07-06T10:25:00Z [kafka-broker-3] INFO partitions reassigned to healthy brokers",
+    "2026-07-06T10:26:00Z [order-events] INFO recovered"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": ["e3"]
+  },
+  "rationale": "A hardware fault on the broker explains the produce errors, which name that broker. The geo deploy has no logged link."
+}

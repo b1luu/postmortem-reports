@@ -174,6 +174,30 @@ LangGraph pipeline, and asserts per-sample expectations (severity, min events,
 root-cause substring, resolution detected) plus global quality bars (latency
 budget, all required sections present, minimum action items, review gate passing).
 
+### Root-cause accuracy
+
+`evals/incidents/` holds 24 labeled incidents (16 dev, 8 held-out) that are separate
+from the curated samples. Each file has the log, the expected trigger (`null` when the
+log supports no clear cause), the evidence events, and a rationale. `e0` is the first
+log entry, `e1` the second, and so on.
+
+```bash
+.venv/bin/python -m evals.run --mode heuristic   # what CI checks
+.venv/bin/python -m evals.run --mode llm         # needs a running Ollama; never runs in CI
+```
+
+Add `--out FILE` to save the result. The committed results are in `evals/baseline/`.
+
+- **Trigger accuracy**: the named trigger is one the label accepts. An incident that
+  parses to no events is always wrong.
+- **Evidence precision / recall**: pooled over incidents that have a cause.
+- **Fallback rate** (LLM mode): how often a node's LLM path failed and the heuristic or
+  template answered instead. `trigger_accuracy_llm_only` leaves those answers out.
+
+Do not tune on the held-out split; the runner only reports its totals. The sets are
+small (one held-out incident is 12.5 points) and LLM output varies between runs, so
+treat small differences as noise.
+
 ## Example Input
 
 ```text

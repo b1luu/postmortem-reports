@@ -1,0 +1,19 @@
+{
+  "id": "email_poison_message",
+  "category": "failure_no_change",
+  "log": [
+    "2026-05-18T07:00:00Z [email-worker] INFO batch 881 picked up",
+    "2026-05-18T07:00:12Z [email-worker] ERROR malformed payload in message 5512, worker crashed",
+    "2026-05-18T07:01:02Z [email-worker] ERROR worker crashed again on message 5512",
+    "2026-05-18T07:09:00Z [email-queue] WARN backlog 40000 messages",
+    "2026-05-18T07:12:00Z [pagerduty] alert fired sev3 email delay",
+    "2026-05-18T07:30:00Z [email-queue] INFO message 5512 moved to dead letter queue",
+    "2026-05-18T07:44:00Z [email-queue] INFO backlog drained"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": ["e3"]
+  },
+  "rationale": "The same message crashed the worker twice, and removing that message fixed it."
+}

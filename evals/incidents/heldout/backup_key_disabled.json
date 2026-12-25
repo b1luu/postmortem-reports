@@ -1,0 +1,18 @@
+{
+  "id": "backup_key_disabled",
+  "category": "missing_alert",
+  "log": [
+    "2026-07-17T00:00:00Z [kms] INFO key backup-2024 disabled by scheduled policy",
+    "2026-07-17T01:00:00Z [backup] ERROR snapshot failed: key backup-2024 is disabled",
+    "2026-07-18T01:00:00Z [backup] ERROR snapshot failed: key backup-2024 is disabled",
+    "2026-07-18T09:15:00Z [dba] INFO noticed there are no snapshots for two days",
+    "2026-07-18T09:40:00Z [kms] INFO key backup-2024 enabled",
+    "2026-07-18T09:55:00Z [backup] INFO snapshots resumed"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e1"],
+    "evidence_optional": ["e2", "e3"]
+  },
+  "rationale": "The errors name the key that was disabled an hour earlier, and enabling it fixed the backups. No alert fired."
+}

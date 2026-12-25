@@ -1,0 +1,18 @@
+{
+  "id": "payments_gateway_timeout_config",
+  "category": "clear_change",
+  "log": [
+    "2026-05-04T08:12:00Z [payments] INFO config push 7f3a applied: gateway_timeout_ms=50",
+    "2026-05-04T08:12:40Z [payments] ERROR gateway call timed out after 50ms",
+    "2026-05-04T08:13:05Z [checkout] ERROR payment authorization failed",
+    "2026-05-04T08:15:00Z [pagerduty] alert fired sev2 payment success rate",
+    "2026-05-04T08:21:00Z [payments] INFO config push 7f3a reverted",
+    "2026-05-04T08:22:10Z [payments] INFO recovered, authorizations succeeding"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": []
+  },
+  "rationale": "The push set a 50ms timeout, the first error names 50ms, and reverting the push fixed it."
+}

@@ -1,0 +1,352 @@
+{
+  "model": {
+    "name": "llama3.2:latest",
+    "digest": "a80c4f17acd5"
+  },
+  "mode": "llm",
+  "dev": {
+    "totals": {
+      "trigger_accuracy": {
+        "hits": 7,
+        "of": 16,
+        "rate": 0.438
+      },
+      "trigger_accuracy_named": {
+        "hits": 7,
+        "of": 13,
+        "rate": 0.538
+      },
+      "trigger_accuracy_null": {
+        "hits": 0,
+        "of": 3,
+        "rate": 0.0
+      },
+      "evidence_precision": {
+        "hits": 27,
+        "of": 31,
+        "rate": 0.871
+      },
+      "evidence_recall": {
+        "hits": 18,
+        "of": 27,
+        "rate": 0.667
+      },
+      "trigger_accuracy_llm_only": {
+        "hits": 5,
+        "of": 11,
+        "rate": 0.455
+      },
+      "fallback_rate_any": {
+        "hits": 7,
+        "of": 16,
+        "rate": 0.438
+      },
+      "fallback_rate_by_node": {
+        "root_cause": {
+          "hits": 5,
+          "of": 16,
+          "rate": 0.312
+        },
+        "factors": {
+          "hits": 3,
+          "of": 16,
+          "rate": 0.188
+        },
+        "write": {
+          "hits": 0,
+          "of": 16,
+          "rate": 0.0
+        }
+      },
+      "fallback_errors": {
+        "factors: ValueError": 3,
+        "root_cause: ValueError": 5
+      }
+    },
+    "incidents": [
+      {
+        "id": "auth_clock_skew",
+        "category": "failure_no_change",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "fallback"
+      },
+      {
+        "id": "cart_and_pricing_both_deployed",
+        "category": "no_clear_cause",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": null,
+        "evidence": [
+          "e2"
+        ],
+        "root_cause_source": "fallback"
+      },
+      {
+        "id": "database_io_error_logged_after_api",
+        "category": "out_of_order",
+        "correct": true,
+        "trigger": "e3",
+        "expected_trigger": [
+          "e3"
+        ],
+        "evidence": [
+          "e0",
+          "e1"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "dns_failure_after_billing_deploy",
+        "category": "misleading_change",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "email_poison_message",
+        "category": "failure_no_change",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "fallback"
+      },
+      {
+        "id": "export_credentials_expired",
+        "category": "missing_alert",
+        "correct": true,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e0",
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "nightly_report_unknown_error",
+        "category": "no_clear_cause",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": null,
+        "evidence": [
+          "e1"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "orders_disk_full_near_marketing_deploy",
+        "category": "misleading_change",
+        "correct": false,
+        "trigger": "e2",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e5"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "payments_gateway_timeout_config",
+        "category": "clear_change",
+        "correct": true,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "fallback"
+      },
+      {
+        "id": "proxy_ca_bundle_mixed_offsets",
+        "category": "out_of_order",
+        "correct": false,
+        "trigger": "e0",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "resizer_memory_leak_after_release",
+        "category": "clear_change",
+        "correct": false,
+        "trigger": "e3",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e1",
+          "e2",
+          "e4"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "search_column_dropped_by_migration",
+        "category": "clear_change",
+        "correct": false,
+        "trigger": "e2",
+        "expected_trigger": [
+          "e0",
+          "e1"
+        ],
+        "evidence": [
+          "e2",
+          "e3",
+          "e4",
+          "e6"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "simultaneous_503s",
+        "category": "no_clear_cause",
+        "correct": false,
+        "trigger": "e0",
+        "expected_trigger": null,
+        "evidence": [
+          "e0",
+          "e1",
+          "e2"
+        ],
+        "root_cause_source": "fallback"
+      },
+      {
+        "id": "sms_provider_outage_after_own_deploy",
+        "category": "misleading_change",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "switch_uplink_down_after_feature_flag",
+        "category": "misleading_change",
+        "correct": true,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e1"
+        ],
+        "evidence": [
+          "e1",
+          "e3"
+        ],
+        "root_cause_source": "llm"
+      },
+      {
+        "id": "webhook_signature_broken_by_deploy",
+        "category": "missing_alert",
+        "correct": false,
+        "trigger": "e1",
+        "expected_trigger": [
+          "e0"
+        ],
+        "evidence": [
+          "e2"
+        ],
+        "root_cause_source": "llm"
+      }
+    ]
+  },
+  "heldout": {
+    "totals": {
+      "trigger_accuracy": {
+        "hits": 3,
+        "of": 8,
+        "rate": 0.375
+      },
+      "trigger_accuracy_named": {
+        "hits": 3,
+        "of": 6,
+        "rate": 0.5
+      },
+      "trigger_accuracy_null": {
+        "hits": 0,
+        "of": 2,
+        "rate": 0.0
+      },
+      "evidence_precision": {
+        "hits": 9,
+        "of": 9,
+        "rate": 1.0
+      },
+      "evidence_recall": {
+        "hits": 7,
+        "of": 11,
+        "rate": 0.636
+      },
+      "trigger_accuracy_llm_only": {
+        "hits": 2,
+        "of": 5,
+        "rate": 0.4
+      },
+      "fallback_rate_any": {
+        "hits": 4,
+        "of": 8,
+        "rate": 0.5
+      },
+      "fallback_rate_by_node": {
+        "root_cause": {
+          "hits": 3,
+          "of": 8,
+          "rate": 0.375
+        },
+        "factors": {
+          "hits": 3,
+          "of": 8,
+          "rate": 0.375
+        },
+        "write": {
+          "hits": 0,
+          "of": 8,
+          "rate": 0.0
+        }
+      },
+      "fallback_errors": {
+        "factors: ValueError": 3,
+        "root_cause: ValueError": 3
+      }
+    }
+  }
+}
