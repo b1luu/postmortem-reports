@@ -5,6 +5,7 @@ from langchain_core.runnables import RunnableConfig
 
 from app.analysis import (
     CAUSE_SIGNALS,
+    NO_TRIGGER_TEXT,
     events_after,
     evidence_item,
     facts_pack,
@@ -13,9 +14,10 @@ from app.analysis import (
     validate_root_cause,
 )
 from app.config import Mode, get_chat_model, get_mode, llm_metadata
+from app.ranking import Link, rank_changes
 from app.runtime import attach_node_status, run_with_status
 from app.schemas import RootCauseDraft
-from app.signals import display_text, event_signals, latest_change_before
+from app.signals import display_text, event_signals
 from app.state import PostmortemState
 
 SYSTEM = """You are a senior SRE performing root cause analysis on one incident.
@@ -56,12 +58,23 @@ def root_cause_node(
         cause_events = [ev for ev in events if event_signals(ev) & CAUSE_SIGNALS][:4]
         n = len(cause_events)
 
-        change = latest_change_before(events, started_id)
-        if change is not None:
-            trigger_ev, kind, confidence = change, "suspected_change", "medium"
+        ranked = rank_changes(events, started_id)
+        if ranked.rivals:
+            trigger_ev, kind, confidence = None, "unknown", "low"
+            suspects = dict.fromkeys(ev.get("source") or "unknown" for ev in ranked.rivals)
             reasoning = (
-                "Heuristically derived: the latest change within 30 minutes before the "
-                f"first error or degradation signal, with {n} supporting event(s)."
+                f"Heuristically derived: changes in {', '.join(suspects)} are all linked to "
+                "the first failure, and the log does not show which one caused it."
+            )
+        elif ranked.change is not None:
+            trigger_ev, kind = ranked.change, "suspected_change"
+            if ranked.link is Link.STRONG:
+                confidence, why = "medium", "is linked to the first failure by service or name"
+            else:
+                confidence, why = "low", "has only a weak link to the first failure"
+            reasoning = (
+                f"Heuristically derived: this change came before the incident and {why}, "
+                f"with {n} supporting event(s)."
             )
         else:
             trigger_ev = cause_events[0] if cause_events else None
@@ -75,10 +88,12 @@ def root_cause_node(
         after = (
             {id(ev) for ev in events_after(trigger_ev, events)} if trigger_ev is not None else set()
         )
-        symptom_events = [ev for ev in cause_events if id(ev) in after]
+        symptom_events = [ev for ev in cause_events if ranked.rivals or id(ev) in after]
 
         if trigger_ev is not None:
             trigger = display_text(str(trigger_ev.get("event", "")))
+        elif ranked.rivals:
+            trigger = NO_TRIGGER_TEXT
         elif error_signals:
             trigger = f"Error signal: {error_signals[0]}"
         elif events:

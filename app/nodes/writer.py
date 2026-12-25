@@ -13,7 +13,6 @@ from app.signals import (
     Signal,
     affected_services,
     event_signals,
-    latest_change_before,
 )
 from app.state import PostmortemState
 
@@ -119,7 +118,7 @@ def _fallback_report(state: PostmortemState) -> str:
         actions.append(
             "Review and raise connection pool / resource limits for affected services, and add utilization alerts."
         )
-    if latest_change_before(events, inflection_ids.get("started")) is not None:
+    if (state.get("root_cause_analysis") or {}).get("trigger_kind") == "suspected_change":
         actions.append(
             "Add pre-deployment canary checks and automated rollback gates tied to error-rate SLOs."
         )
