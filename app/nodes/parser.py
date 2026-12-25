@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from app.analysis import one_line
 from app.config import Mode, get_chat_model, get_mode, llm_metadata
+from app.logformats import parse_json_line, parse_syslog_line, syslog_assumption
 from app.runtime import attach_node_status, run_with_status
 from app.schemas import ParsedIncident, TimelineEventModel
 from app.signals import error_tokens
@@ -56,6 +57,9 @@ _DROPPED_SAMPLE_LIMIT = 3
 def _chunks(text: str) -> list[str]:
     chunks: list[str] = []
     for line in text.splitlines():
+        if line.lstrip().startswith("{"):  # one JSON record; "; " inside it is just text
+            chunks.append(line.strip())
+            continue
         chunks.extend(part.strip() for part in _ENTRY_SPLIT_RE.split(line) if part.strip())
     return chunks
 
@@ -88,11 +92,21 @@ def _normalize_events(
     """
     coverage = coverage if coverage is not None else new_coverage()
     events: list[TimelineEvent] = []
+    syslog_years: set[str] = set()
     for item in items:
         if isinstance(item, str):
             for chunk in _chunks(item):
                 coverage["lines_total"] += 1
                 match = _TIMESTAMP_RE.match(chunk)
+                other = None if match else parse_json_line(chunk)
+                if not match and other is None:
+                    other = parse_syslog_line(chunk)
+                    if other is not None:
+                        syslog_years.add(other["timestamp"][:4])
+                if other is not None:
+                    coverage["lines_parsed"] += 1
+                    events.append(other)
+                    continue
                 if not match:
                     if events:
                         events[-1].setdefault("detail", []).append(chunk)
@@ -129,6 +143,8 @@ def _normalize_events(
             coverage["lines_total"] += 1
             _drop(coverage, str(item))
             logger.warning("parse_skipped_item type=%s", type(item).__name__)
+    if syslog_years:
+        coverage["assumptions"] = [syslog_assumption(syslog_years)]
     return events
 
 

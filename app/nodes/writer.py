@@ -1,3 +1,4 @@
+import re
 import time
 
 from langchain_core.prompts import ChatPromptTemplate
@@ -182,7 +183,7 @@ def _fallback_report(state: PostmortemState) -> str:
             f"confidence: {confidence}):**\n{evidence_lines}"
         )
 
-    return f"""# Incident Postmortem
+    report = f"""# Incident Postmortem
 
 ## Summary
 {summary}
@@ -202,12 +203,20 @@ def _fallback_report(state: PostmortemState) -> str:
 ## Action Items
 {action_lines}
 """
+    return _with_assumptions(report, state)
 
 
 FEEDBACK = """
 A previous draft failed review. These are the problems, as a JSON list:
 {issues}
 Rewrite the full report. Include every required section, and leave out any timestamp or service that is not in the facts."""
+
+
+def _with_assumptions(report: str, state: PostmortemState) -> str:
+    """State parsing guesses under Impact. Done in code: a model might leave them out."""
+    assumptions = (state.get("parse_coverage") or {}).get("assumptions") or []
+    lines = "".join(f"\n- **Timestamp caveat:** {a}" for a in assumptions)
+    return re.sub(r"^## Impact[ \t]*$", lambda m: m[0] + lines, report, count=1, flags=re.M)
 
 
 def _describe(issue: str) -> str:
@@ -256,7 +265,7 @@ def writer_node(state: PostmortemState, config: RunnableConfig | None = None) ->
         content = msg.content if hasattr(msg, "content") else str(msg)
         if not content or "## Summary" not in content:
             raise ValueError("writer output missing required sections")
-        return {"report_markdown": content, "write_attempts": attempt}
+        return {"report_markdown": _with_assumptions(content, state), "write_attempts": attempt}
 
     def _fallback() -> PostmortemState:
         return {"report_markdown": _fallback_report(state), "write_attempts": attempt}

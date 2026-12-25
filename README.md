@@ -6,7 +6,7 @@ Paste incident text or logs into a minimal local UI, run analysis, and retrieve 
 
 ## What It Does
 
-- Accepts raw incident text through a local web UI or API
+- Accepts raw incident text through a local web UI or API: `<ISO time> [service] message` lines, JSON lines, and classic syslog
 - Runs a multi-step LangGraph analysis pipeline
 - Computes MTTD, MTTR, and total incident duration from the reconstructed timeline
 - Links the root cause to supporting evidence events with a confidence level
@@ -146,7 +146,8 @@ Response fields:
 - `root_cause_evidence` — supporting events with timestamps and sources
 - `root_cause_analysis` — trigger, symptoms, evidence ids and confidence are validated against the timeline; `reasoning` is an unverified hypothesis in `llm` mode (`{}` on older reports)
 - `contributing_factor_details` — factors with category and evidence ids; factor text is an unverified hypothesis in `llm` mode (`[]` on older reports)
-- `parse_coverage` — `{ lines_total, lines_parsed, lines_attached, lines_dropped, dropped_samples }`.
+- `parse_coverage` — `{ lines_total, lines_parsed, lines_attached, lines_dropped, dropped_samples }`,
+  plus `assumptions` when the parser had to assume something.
   Lines without a timestamp (stack frames, `Caused by:`) are attached to the event
   before them as `detail`; anything that can't be placed is counted as dropped and
   noted in the report's Impact section.
@@ -167,6 +168,22 @@ Returns the curated sample incidents used by the UI picker and eval suite.
 ### `GET /api/runs?limit=20`
 
 Returns recent runs for the UI sidebar with status, review state, and snippet.
+
+## Log Formats
+
+- **Text**: `2026-04-14T10:01:04Z [checkout-svc] ERROR db pool exhausted`
+- **JSON lines**: one object per line, with a time (`timestamp`, `@timestamp`, `time`,
+  `ts` or `datetime`; ISO or Unix seconds/milliseconds) and a message (`message`, `msg`
+  or `event`). The service comes from `service`, `service.name`, `source`, `app`,
+  `component` or `logger`, and the level from `level` or `severity`.
+- **Syslog**: `Jan 18 22:00:01 host app[12]: message`. The app name is the service, and
+  the host is kept on the event as `host`.
+
+Syslog lines carry no year or timezone. The parser assumes UTC and the most recent year
+that does not put the event more than a day in the future. The report states this under
+Impact, and the API returns it in `parse_coverage.assumptions`. If the host was not on
+UTC, times within the file still line up, but mixing it with other sources can put
+events in the wrong order.
 
 ## Tests & Evaluation
 
