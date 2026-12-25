@@ -691,6 +691,13 @@
             body: JSON.stringify({ raw_input: rawInput }),
           });
           const data = await response.json();
+          if (!response.ok) {
+            throw new Error(
+              typeof data.detail === "string"
+                ? data.detail
+                : "The server rejected this input.",
+            );
+          }
           reportId.textContent = `ID: ${data.id.slice(0, 8)}`;
           setBusy(true, "Polling…");
           pollReport(data.id);

@@ -91,6 +91,21 @@ def mark_failed(report_id: str, error: str) -> None:
         )
 
 
+def mark_interrupted(error: str) -> int:
+    """Fail every pending run. Only safe at startup, when nothing can be running."""
+    with connect() as c:
+        return c.execute(
+            "UPDATE reports SET status = 'failed', error = ? WHERE status = 'pending'",
+            (error,),
+        ).rowcount
+
+
+def check() -> None:
+    """Raise sqlite3.Error if the reports table can't be read."""
+    with connect() as c:
+        c.execute("SELECT 1 FROM reports LIMIT 1").fetchone()
+
+
 def list_recent_reports(limit: int = 20) -> list[dict]:
     with connect() as c:
         rows = c.execute(

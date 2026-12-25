@@ -223,3 +223,10 @@ def test_list_items_of_up_to_three_words_are_names():
 def test_services_are_reported_in_report_order():
     text = "The billing service failed, then dns-proxy, then the search service."
     assert _services(text) == ["billing", "dns-proxy", "search"]
+
+
+def test_service_name_is_found_inside_a_longer_identifier():
+    assert _services("billing-db-primary was slow") == ["billing-db"]
+    assert _services("billing-core-db was slow") == ["billing-core-db"]
+    assert _services("the `billing-core` service") == ["billing-core"]
+    assert _services("billing-core service") == ["billing-core"]

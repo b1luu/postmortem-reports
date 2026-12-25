@@ -88,6 +88,19 @@ Open:
 http://127.0.0.1:8765/
 ```
 
+### Docker
+
+```bash
+docker build -t postmortem .
+docker run -p 127.0.0.1:8765:8000 -v postmortem-data:/data postmortem
+```
+
+The database lives in the `/data` volume. For `llm` mode, also pass
+`-e POSTMORTEM_MODE=llm` and an `OLLAMA_BASE_URL` the container can reach.
+
+Run one server process per database, with or without Docker. Startup marks every
+pending run as failed, so a second process would fail the first one's live runs.
+
 ## Environment Variables
 
 Copy `.env.example` to `.env` if needed.
@@ -126,6 +139,9 @@ Response:
   "status": "pending"
 }
 ```
+
+Bodies over 1 MB get a `413`. If the server restarts mid-run, the report becomes
+`failed` with an `error` asking you to submit it again.
 
 ### `GET /report/{id}`
 
@@ -168,6 +184,12 @@ Returns the curated sample incidents used by the UI picker and eval suite.
 ### `GET /api/runs?limit=20`
 
 Returns recent runs for the UI sidebar with status, review state, and snippet.
+`limit` must be 1 to 100; anything else gets a `422`.
+
+### `GET /healthz`
+
+Returns `{"status": "ok"}`, or a `503` if the database can't be read. It does not
+check Ollama, because the default mode never uses it.
 
 ## Log Formats
 

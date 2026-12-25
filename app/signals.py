@@ -77,19 +77,32 @@ _INCIDENT_RE = re.compile(r"\bincident\b", re.IGNORECASE)
 _NEGATABLE = (Signal.RESOLUTION, Signal.ERROR)
 
 
+# How far around a keyword to look for "not", "failed to" or "still". Without a
+# limit, one very long line costs quadratic time.
+_CONTEXT_CHARS = 200
+
+
+def _before(text: str, match: re.Match) -> str:
+    return text[max(0, match.start() - _CONTEXT_CHARS) : match.start()]
+
+
+def _after(text: str, match: re.Match) -> str:
+    return text[match.end() : match.end() + _CONTEXT_CHARS]
+
+
 def classify(text: str) -> frozenset[Signal]:
     surviving: dict[Signal, list[re.Match]] = {}
     for sig, pattern in PATTERNS.items():
         matches = list(pattern.finditer(text))
         if sig in _NEGATABLE:
-            matches = [m for m in matches if not NEGATION_BEFORE_RE.search(text[: m.start()])]
+            matches = [m for m in matches if not NEGATION_BEFORE_RE.search(_before(text, m))]
         surviving[sig] = matches
 
     out = {sig for sig, matches in surviving.items() if matches}
 
     # "recovered; errors still elevated" is not a resolution.
     if any(
-        STILL_BEFORE_RE.search(text[: m.start()]) or STILL_AFTER_RE.search(text[m.end() :])
+        STILL_BEFORE_RE.search(_before(text, m)) or STILL_AFTER_RE.search(_after(text, m))
         for sig in (Signal.ERROR, Signal.PRECURSOR)
         for m in surviving[sig]
     ):

@@ -5,6 +5,7 @@ ties it to the first failure.
 """
 
 import re
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import IntEnum
@@ -50,27 +51,40 @@ def _identifiers(text: str) -> set[str]:
     return {t for t in _IDENTIFIER_RE.findall(text) if len(t) >= _MIN_IDENTIFIER_CHARS}
 
 
-def _is_linked(change: Mapping, started: Mapping, events: Sequence[Mapping]) -> bool:
+def _quoted_by_failures(events: Sequence[Mapping]) -> Counter[str]:
+    """How many failure lines contain each identifier."""
+    return Counter(token for ev in events if _is_failure(ev) for token in _identifiers(_text(ev)))
+
+
+def _is_failure(ev: Mapping) -> bool:
+    return bool(event_signals(ev) & {Signal.ERROR, Signal.PRECURSOR})
+
+
+def _is_linked(change: Mapping, started: Mapping, quoted: Counter[str]) -> bool:
     changed, failing = _service(change), _service(started)
     if changed and failing:
         if changed == failing:
             return True
         if _names(_text(started), changed) or _names(_text(change), failing):
             return True
-    wanted = _identifiers(_text(change))
-    failures = [ev for ev in events if event_signals(ev) & {Signal.ERROR, Signal.PRECURSOR}]
-    return any(wanted & _identifiers(_text(ev)) for ev in failures if ev is not change)
+    # "deploy v2 failed" is a failure too, but quoting itself proves nothing.
+    own = 1 if _is_failure(change) else 0
+    return any(quoted[token] > own for token in _identifiers(_text(change)))
 
 
 def link_strength(change: Mapping, started: Mapping, events: Sequence[Mapping]) -> Link | None:
     """How well the log ties a change to the first failure, or None if it doesn't."""
+    return _link(change, started, _quoted_by_failures(events))
+
+
+def _link(change: Mapping, started: Mapping, quoted: Counter[str]) -> Link | None:
     change_ts, started_ts = (parse_ts(ev.get("timestamp", "")) for ev in (change, started))
     if change_ts is None or started_ts is None:
         return None
     gap = (started_ts - change_ts).total_seconds()
     if not 0 <= gap <= SLOW_WINDOW_S:
         return None
-    if _is_linked(change, started, events):
+    if _is_linked(change, started, quoted):
         return Link.STRONG if gap <= LINKED_WINDOW_S else Link.WEAK
     # A missing service name is not a mismatch, but it is not a match either.
     unknown_service = not _service(change) or not _service(started)
@@ -85,12 +99,13 @@ def rank_changes(events: Sequence[Mapping], started_id: str | None) -> Ranking:
     started = next((ev for ev in events if ev.get("id") == started_id), None)
     if started_id is None or started is None:
         return Ranking()
+    quoted = _quoted_by_failures(events)
     linked = [
         (link, parse_ts(ev.get("timestamp", "")), position, ev)
         for position, ev in enumerate(events)
         if ev is not started
         and Signal.CHANGE in event_signals(ev)
-        and (link := link_strength(ev, started, events)) is not None
+        and (link := _link(ev, started, quoted)) is not None
     ]
     if not linked:
         return Ranking()
