@@ -21,31 +21,36 @@
         "of": 3,
         "rate": 0.0
       },
+      "trigger_accuracy_when_confident": {
+        "hits": 5,
+        "of": 8,
+        "rate": 0.625
+      },
       "evidence_precision": {
-        "hits": 26,
+        "hits": 23,
         "of": 28,
-        "rate": 0.929
+        "rate": 0.821
       },
       "evidence_recall": {
-        "hits": 19,
+        "hits": 15,
         "of": 27,
-        "rate": 0.704
+        "rate": 0.556
       },
       "trigger_accuracy_llm_only": {
-        "hits": 5,
-        "of": 12,
-        "rate": 0.417
+        "hits": 6,
+        "of": 13,
+        "rate": 0.462
       },
       "fallback_rate_any": {
-        "hits": 8,
+        "hits": 7,
         "of": 16,
-        "rate": 0.5
+        "rate": 0.438
       },
       "fallback_rate_by_node": {
         "root_cause": {
-          "hits": 4,
+          "hits": 3,
           "of": 16,
-          "rate": 0.25
+          "rate": 0.188
         },
         "factors": {
           "hits": 3,
@@ -60,7 +65,7 @@
       },
       "fallback_errors": {
         "factors: ValueError": 3,
-        "root_cause: ValueError": 4
+        "root_cause: ValueError": 3
       }
     },
     "incidents": [
@@ -72,6 +77,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -84,9 +90,8 @@
         "correct": false,
         "trigger": "e2",
         "expected_trigger": null,
+        "confidence": "low",
         "evidence": [
-          "e0",
-          "e1",
           "e4"
         ],
         "root_cause_source": "llm"
@@ -99,9 +104,10 @@
         "expected_trigger": [
           "e3"
         ],
+        "confidence": "medium",
         "evidence": [
-          "e3",
-          "e0"
+          "e0",
+          "e1"
         ],
         "root_cause_source": "llm"
       },
@@ -113,6 +119,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -127,12 +134,12 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
-          "e2",
           "e3"
         ],
-        "root_cause_source": "fallback"
+        "root_cause_source": "llm"
       },
       {
         "id": "export_credentials_expired",
@@ -142,6 +149,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "low",
         "evidence": [
           "e1",
           "e2"
@@ -154,6 +162,7 @@
         "correct": false,
         "trigger": "e1",
         "expected_trigger": null,
+        "confidence": "low",
         "evidence": [
           "e1"
         ],
@@ -167,6 +176,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "low",
         "evidence": [
           "e1",
           "e5"
@@ -181,6 +191,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -195,6 +206,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e2"
@@ -209,11 +221,11 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "low",
         "evidence": [
           "e1",
           "e2",
-          "e3",
-          "e4"
+          "e6"
         ],
         "root_cause_source": "llm"
       },
@@ -226,9 +238,11 @@
           "e0",
           "e1"
         ],
+        "confidence": "low",
         "evidence": [
           "e2",
-          "e3"
+          "e3",
+          "e4"
         ],
         "root_cause_source": "llm"
       },
@@ -238,6 +252,7 @@
         "correct": false,
         "trigger": "e0",
         "expected_trigger": null,
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e1",
@@ -253,6 +268,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "low",
         "evidence": [
           "e3"
         ],
@@ -266,7 +282,9 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "high",
         "evidence": [
+          "e1",
           "e2",
           "e3"
         ],
@@ -280,9 +298,10 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "low",
         "evidence": [
-          "e1",
-          "e2"
+          "e0",
+          "e3"
         ],
         "root_cause_source": "llm"
       }
@@ -291,39 +310,44 @@
   "heldout": {
     "totals": {
       "trigger_accuracy": {
-        "hits": 2,
+        "hits": 4,
         "of": 8,
-        "rate": 0.25
+        "rate": 0.5
       },
       "trigger_accuracy_named": {
-        "hits": 2,
+        "hits": 4,
         "of": 6,
-        "rate": 0.333
+        "rate": 0.667
       },
       "trigger_accuracy_null": {
         "hits": 0,
         "of": 2,
         "rate": 0.0
       },
+      "trigger_accuracy_when_confident": {
+        "hits": 2,
+        "of": 3,
+        "rate": 0.667
+      },
       "evidence_precision": {
-        "hits": 9,
-        "of": 11,
-        "rate": 0.818
+        "hits": 11,
+        "of": 12,
+        "rate": 0.917
       },
       "evidence_recall": {
-        "hits": 7,
+        "hits": 8,
         "of": 11,
-        "rate": 0.636
+        "rate": 0.727
       },
       "trigger_accuracy_llm_only": {
-        "hits": 1,
+        "hits": 3,
         "of": 6,
-        "rate": 0.167
+        "rate": 0.5
       },
       "fallback_rate_any": {
-        "hits": 3,
+        "hits": 4,
         "of": 8,
-        "rate": 0.375
+        "rate": 0.5
       },
       "fallback_rate_by_node": {
         "root_cause": {
@@ -332,9 +356,9 @@
           "rate": 0.25
         },
         "factors": {
-          "hits": 3,
+          "hits": 2,
           "of": 8,
-          "rate": 0.375
+          "rate": 0.25
         },
         "write": {
           "hits": 0,
@@ -343,7 +367,7 @@
         }
       },
       "fallback_errors": {
-        "factors: ValueError": 3,
+        "factors: ValueError": 2,
         "root_cause: ValueError": 2
       }
     }
