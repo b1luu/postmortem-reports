@@ -37,6 +37,7 @@ def predict(incident: dict, mode: Mode, llm_factory=None) -> Prediction:
             for node, s in status.items()
             if s["source"] == "fallback" and s["error"]
         },
+        confidence=final["root_cause_confidence"],
     )
 
 
@@ -60,6 +61,7 @@ def _row(incident: dict, prediction: Prediction) -> dict:
         "correct": trigger_correct(incident, prediction),
         "trigger": prediction.trigger,
         "expected_trigger": incident["labels"]["trigger"],
+        "confidence": prediction.confidence,
         "evidence": list(prediction.evidence),
         "root_cause_source": prediction.sources["root_cause"],
     }
@@ -84,13 +86,15 @@ def evaluate(mode: Mode) -> dict:
 def _print(result: dict) -> None:
     def show(name: str, value: dict, indent: str = "  ") -> None:
         rate = "n/a" if value["rate"] is None else f"{value['rate']:.1%}"
-        print(f"{indent}{name:28s} {value['hits']:>3}/{value['of']:<3} {rate:>6}")
+        print(f"{indent}{name:32s} {value['hits']:>3}/{value['of']:<3} {rate:>6}")
 
     print(f"mode={result['mode']} model={(result['model'] or {}).get('name', '-')}")
     for row in result["dev"]["incidents"]:
         mark = "ok  " if row["correct"] else "MISS"
         expected = "/".join(row["expected_trigger"] or ["null"])
-        print(f"  {mark} {row['id']:42s} got={row['trigger'] or 'null'} want={expected}")
+        print(
+            f"  {mark} {row['id']:42s} got={row['trigger'] or 'null'} want={expected} confidence={row['confidence']}"
+        )
     for split in SPLITS:
         print(f"\n{split}")
         totals = result[split]["totals"]

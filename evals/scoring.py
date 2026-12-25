@@ -14,6 +14,7 @@ class Prediction:
     n_events: int
     sources: dict[str, str]  # node -> heuristic | llm | fallback
     errors: dict[str, str]  # node -> exception class that caused its fallback
+    confidence: str = "low"
 
 
 Pair = tuple[dict, Prediction]
@@ -55,6 +56,10 @@ def score(pairs: Sequence[Pair]) -> dict:
         "trigger_accuracy": _accuracy(pairs),
         "trigger_accuracy_named": _accuracy(named),
         "trigger_accuracy_null": _accuracy(null),
+        # Medium or high confidence: the answers a reader is invited to trust.
+        "trigger_accuracy_when_confident": _accuracy(
+            [(i, p) for i, p in pairs if p.confidence != "low"]
+        ),
         "evidence_precision": _rate(cited_ok, cited),
         "evidence_recall": _rate(required_found, required_total),
     }

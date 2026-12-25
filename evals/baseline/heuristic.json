@@ -18,6 +18,11 @@
         "of": 3,
         "rate": 0.0
       },
+      "trigger_accuracy_when_confident": {
+        "hits": 7,
+        "of": 15,
+        "rate": 0.467
+      },
       "evidence_precision": {
         "hits": 30,
         "of": 30,
@@ -38,6 +43,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -50,6 +56,7 @@
         "correct": false,
         "trigger": "e1",
         "expected_trigger": null,
+        "confidence": "medium",
         "evidence": [
           "e2"
         ],
@@ -63,6 +70,7 @@
         "expected_trigger": [
           "e3"
         ],
+        "confidence": "medium",
         "evidence": [
           "e3",
           "e0",
@@ -78,6 +86,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -92,6 +101,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2",
@@ -107,6 +117,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e1"
@@ -119,6 +130,7 @@
         "correct": false,
         "trigger": "e1",
         "expected_trigger": null,
+        "confidence": "low",
         "evidence": [
           "e1"
         ],
@@ -132,6 +144,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e2",
           "e3"
@@ -146,6 +159,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -160,6 +174,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e2"
@@ -174,6 +189,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e3",
           "e4"
@@ -189,6 +205,7 @@
           "e0",
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e2",
           "e3"
@@ -201,6 +218,7 @@
         "correct": false,
         "trigger": "e0",
         "expected_trigger": null,
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e1",
@@ -216,6 +234,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2",
@@ -231,6 +250,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2",
@@ -246,6 +266,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -270,6 +291,11 @@
         "hits": 0,
         "of": 2,
         "rate": 0.0
+      },
+      "trigger_accuracy_when_confident": {
+        "hits": 2,
+        "of": 8,
+        "rate": 0.25
       },
       "evidence_precision": {
         "hits": 10,

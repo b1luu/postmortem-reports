@@ -195,6 +195,7 @@ Add `--out FILE` to save the result. The committed results are in `evals/baselin
 
 - **Trigger accuracy**: the named trigger is one the label accepts. An incident that
   parses to no events is always wrong.
+- **Accuracy when confident**: the same, over medium- and high-confidence answers only.
 - **Evidence precision / recall**: pooled over incidents that have a cause.
 - **Fallback rate** (LLM mode): how often a node's LLM path failed and the heuristic or
   template answered instead. `trigger_accuracy_llm_only` leaves those answers out.

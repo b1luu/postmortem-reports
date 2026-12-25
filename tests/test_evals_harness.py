@@ -1,6 +1,7 @@
 """Scoring and runner tests. No test here talks to a live model."""
 
 import json
+from dataclasses import replace
 
 import pytest
 
@@ -71,6 +72,19 @@ def test_evidence_is_pooled_and_skips_null_labels():
     assert result["evidence_recall"] == {"hits": 2, "of": 3, "rate": 0.667}
 
 
+def test_accuracy_when_confident_ignores_low_confidence_answers():
+    right, wrong = _pred("e0", ["e0"]), _pred("e1", ["e0"])
+    incident = _incident(["e0"], ["e0"])
+    result = score(
+        [
+            (incident, replace(right, confidence="medium")),
+            (incident, replace(wrong, confidence="high")),
+            (incident, replace(wrong, confidence="low")),
+        ]
+    )
+    assert result["trigger_accuracy_when_confident"] == {"hits": 1, "of": 2, "rate": 0.5}
+
+
 def test_rate_is_null_when_there_is_nothing_to_measure():
     result = score([(_incident(None), _pred(None))])
     assert result["evidence_precision"] == {"hits": 0, "of": 0, "rate": None}
@@ -113,6 +127,7 @@ INCIDENT = {
 def test_predict_heuristic_never_builds_a_model():
     prediction = run.predict(INCIDENT, Mode.HEURISTIC)
     assert (prediction.trigger, prediction.evidence, prediction.n_events) == ("e0", ("e0", "e1"), 2)
+    assert prediction.confidence == "medium"
     assert set(prediction.sources.values()) == {"heuristic"}
 
 
