@@ -1,0 +1,19 @@
+{
+  "id": "database_io_error_logged_after_api",
+  "category": "out_of_order",
+  "log": [
+    "2026-06-03T14:05:10Z [api] ERROR 500 connection to primary-db refused",
+    "2026-06-03T14:05:40Z [api] ERROR request timeout",
+    "2026-06-03T14:12:00Z [api] INFO recovered",
+    "2026-06-03T14:04:50Z [primary-db] FATAL could not write log: I/O error on device sdb",
+    "2026-06-03T14:05:00Z [primary-db] INFO shutting down",
+    "2026-06-03T14:11:00Z [primary-db] INFO replica promoted to primary",
+    "2026-06-03T14:07:00Z [pagerduty] alert fired sev1 api errors"
+  ],
+  "labels": {
+    "trigger": ["e3"],
+    "evidence_required": ["e0", "e3"],
+    "evidence_optional": ["e1", "e4"]
+  },
+  "rationale": "Each service's log was pasted as a block. In time order, the database disk error comes first and explains the refused connections."
+}

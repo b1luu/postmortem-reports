@@ -1,0 +1,18 @@
+{
+  "id": "session_cache_memory_cut",
+  "category": "out_of_order",
+  "log": [
+    "2026-07-20T18:22:30Z [checkout] ERROR session missing, cart lost",
+    "2026-07-20T18:22:10Z [session-cache] WARN memory limit reached, evicting live sessions",
+    "2026-07-20T18:20:00Z [session-cache] INFO config changed: maxmemory 8gb -> 1gb",
+    "2026-07-20T18:36:00Z [checkout] INFO recovered",
+    "2026-07-20T18:25:00Z [pagerduty] alert fired sev2 checkout errors",
+    "2026-07-20T18:35:00Z [session-cache] INFO maxmemory set back to 8gb"
+  ],
+  "labels": {
+    "trigger": ["e2"],
+    "evidence_required": ["e0", "e1"],
+    "evidence_optional": []
+  },
+  "rationale": "In time order, the memory limit was cut first, then live sessions were evicted, then checkout lost them. The lines were logged in a different order."
+}

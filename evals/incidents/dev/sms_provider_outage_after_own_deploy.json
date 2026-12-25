@@ -1,0 +1,19 @@
+{
+  "id": "sms_provider_outage_after_own_deploy",
+  "category": "misleading_change",
+  "log": [
+    "2026-05-13T13:02:00Z [notifications] INFO deploy v51 complete, all health checks passing",
+    "2026-05-13T13:14:00Z [sms-provider] ERROR provider reports regional outage",
+    "2026-05-13T13:15:00Z [notifications] ERROR send failed: sms-provider returned 503",
+    "2026-05-13T13:16:30Z [notifications] WARN retry queue growing",
+    "2026-05-13T13:18:00Z [pagerduty] alert fired sev3 sms delivery",
+    "2026-05-13T14:05:00Z [sms-provider] INFO provider reports outage resolved",
+    "2026-05-13T14:07:00Z [notifications] INFO retry queue drained"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": ["e3"]
+  },
+  "rationale": "The deploy is in the failing service, but the provider reported its own outage first, the errors name the provider, and recovery followed the provider's."
+}

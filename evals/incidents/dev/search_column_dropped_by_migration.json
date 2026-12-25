@@ -1,0 +1,20 @@
+{
+  "id": "search_column_dropped_by_migration",
+  "category": "clear_change",
+  "log": [
+    "2026-05-06T19:30:00Z [search-db] INFO migration 0042 started: drop column title_norm",
+    "2026-05-06T19:30:25Z [search-db] INFO migration 0042 finished",
+    "2026-05-06T19:30:41Z [search-api] ERROR query failed: column title_norm does not exist",
+    "2026-05-06T19:31:10Z [search-api] ERROR 500 on 64% of requests",
+    "2026-05-06T19:31:30Z [web] WARN search panel hidden, no results from search-api",
+    "2026-05-06T19:34:00Z [pagerduty] alert fired sev2 search availability",
+    "2026-05-06T19:47:00Z [search-db] INFO column title_norm restored",
+    "2026-05-06T19:47:30Z [search-api] INFO recovered"
+  ],
+  "labels": {
+    "trigger": ["e0", "e1"],
+    "evidence_required": ["e2", "e3"],
+    "evidence_optional": ["e4"]
+  },
+  "rationale": "The error names the column the migration dropped. The change is in a different service from the errors, but the log text links them. Both migration lines describe the same change."
+}

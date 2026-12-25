@@ -1,0 +1,18 @@
+{
+  "id": "scheduler_worker_limit_lowered",
+  "category": "clear_change",
+  "log": [
+    "2026-07-02T06:00:00Z [scheduler] INFO configuration change: max_workers 64 -> 4",
+    "2026-07-02T06:14:00Z [scheduler] WARN queue depth 9000, 4 of 4 workers busy",
+    "2026-07-02T06:18:00Z [invoices] ERROR job deadline exceeded waiting for scheduler",
+    "2026-07-02T06:22:00Z [pagerduty] alert fired sev2 invoice delay",
+    "2026-07-02T06:30:00Z [scheduler] INFO max_workers set back to 64",
+    "2026-07-02T06:41:00Z [scheduler] INFO queue drained"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": []
+  },
+  "rationale": "The log shows all 4 workers busy right after the limit was cut to 4, and raising the limit again fixed it."
+}

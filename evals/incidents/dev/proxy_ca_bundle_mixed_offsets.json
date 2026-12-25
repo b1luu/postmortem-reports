@@ -1,0 +1,18 @@
+{
+  "id": "proxy_ca_bundle_mixed_offsets",
+  "category": "out_of_order",
+  "log": [
+    "2026-06-09T09:31:00Z [proxy] ERROR certificate verify failed for upstream web",
+    "2026-06-09T11:30:20+02:00 [proxy] INFO config update applied: new CA bundle",
+    "2026-06-09T09:31:20Z [web] ERROR 502 from proxy",
+    "2026-06-09T09:33:00Z [pagerduty] alert fired sev2 web errors",
+    "2026-06-09T11:40:00+02:00 [proxy] INFO previous CA bundle restored",
+    "2026-06-09T09:41:00Z [web] INFO recovered"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e0", "e2"],
+    "evidence_optional": []
+  },
+  "rationale": "In UTC, the CA bundle update is 09:30:20, 40 seconds before certificate checks began failing. Restoring the old bundle fixed it."
+}

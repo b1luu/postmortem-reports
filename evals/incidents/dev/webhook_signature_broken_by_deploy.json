@@ -1,0 +1,17 @@
+{
+  "id": "webhook_signature_broken_by_deploy",
+  "category": "missing_alert",
+  "log": [
+    "2026-06-01T14:00:00Z [webhooks] INFO deploy v14 complete",
+    "2026-06-01T14:00:45Z [webhooks] ERROR signature mismatch, delivery rejected by receiver",
+    "2026-06-01T14:20:00Z [webhooks] ERROR 4100 deliveries failed in 20 minutes",
+    "2026-06-01T14:41:00Z [webhooks] INFO rolled back to v13",
+    "2026-06-01T14:42:00Z [webhooks] INFO deliveries back to normal"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": []
+  },
+  "rationale": "Signature errors began 45 seconds after the same service's deploy and stopped with the rollback. No alert fired."
+}

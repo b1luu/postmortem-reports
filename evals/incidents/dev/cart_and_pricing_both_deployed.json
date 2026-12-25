@@ -1,0 +1,18 @@
+{
+  "id": "cart_and_pricing_both_deployed",
+  "category": "no_clear_cause",
+  "log": [
+    "2026-05-25T15:00:00Z [pricing] INFO deploy v20 complete",
+    "2026-05-25T15:01:00Z [cart] INFO deploy v88 complete",
+    "2026-05-25T15:04:00Z [cart] ERROR total does not match pricing response, checkout failed",
+    "2026-05-25T15:07:00Z [pagerduty] alert fired sev2 checkout failures",
+    "2026-05-25T15:15:00Z [release-bot] INFO rolled back pricing v20 and cart v88 together",
+    "2026-05-25T15:16:00Z [cart] INFO recovered"
+  ],
+  "labels": {
+    "trigger": null,
+    "evidence_required": [],
+    "evidence_optional": []
+  },
+  "rationale": "Either deploy could have caused the mismatch, and both were rolled back together, so the log cannot separate them."
+}

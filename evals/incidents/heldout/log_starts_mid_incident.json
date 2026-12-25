@@ -1,0 +1,17 @@
+{
+  "id": "log_starts_mid_incident",
+  "category": "no_clear_cause",
+  "log": [
+    "2026-07-15T11:30:00Z [pagerduty] alert fired sev1 checkout down",
+    "2026-07-15T11:30:20Z [orders] ERROR 500 internal error",
+    "2026-07-15T11:30:25Z [inventory] ERROR 500 internal error",
+    "2026-07-15T11:30:40Z [shipping] ERROR request timeout",
+    "2026-07-15T11:58:00Z [orders] INFO service healthy, incident resolved"
+  ],
+  "labels": {
+    "trigger": null,
+    "evidence_required": [],
+    "evidence_optional": []
+  },
+  "rationale": "The log begins after the alert, so the onset is missing. The remaining errors are generic and do not name each other."
+}

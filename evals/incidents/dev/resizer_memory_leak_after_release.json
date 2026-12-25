@@ -1,0 +1,20 @@
+{
+  "id": "resizer_memory_leak_after_release",
+  "category": "clear_change",
+  "log": [
+    "2026-05-08T09:00:00Z [image-resizer] INFO release v3.8.0 rolled out",
+    "2026-05-08T09:40:00Z [image-resizer] WARN heap 71% and climbing since v3.8.0",
+    "2026-05-08T10:15:00Z [image-resizer] WARN heap 93%",
+    "2026-05-08T10:35:00Z [image-resizer] ERROR container OOMKilled",
+    "2026-05-08T10:35:20Z [cdn] ERROR 502 from image-resizer",
+    "2026-05-08T10:38:00Z [pagerduty] alert fired sev3 image errors",
+    "2026-05-08T10:50:00Z [image-resizer] INFO rolled back to v3.7.4",
+    "2026-05-08T10:52:00Z [image-resizer] INFO heap stable at 40%, recovered"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e1", "e3"],
+    "evidence_optional": ["e2", "e4"]
+  },
+  "rationale": "A slow leak: the log ties heap growth to v3.8.0 and the rollback fixed it, even though the crash came 95 minutes after the release."
+}

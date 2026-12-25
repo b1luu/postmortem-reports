@@ -1,0 +1,19 @@
+{
+  "id": "switch_uplink_down_after_feature_flag",
+  "category": "misleading_change",
+  "log": [
+    "2026-05-15T16:40:00Z [recommendations] INFO feature flag new_ranker enabled for 1% of users",
+    "2026-05-15T16:52:00Z [core-switch-2] ERROR uplink port 14 down",
+    "2026-05-15T16:52:08Z [inventory] ERROR lost connection to inventory-db: no route to host",
+    "2026-05-15T16:52:30Z [recommendations] ERROR inventory lookup unreachable",
+    "2026-05-15T16:55:00Z [pagerduty] alert fired sev2 inventory availability",
+    "2026-05-15T17:10:00Z [core-switch-2] INFO uplink port 14 back up",
+    "2026-05-15T17:11:00Z [inventory] INFO recovered"
+  ],
+  "labels": {
+    "trigger": ["e1"],
+    "evidence_required": ["e1", "e2"],
+    "evidence_optional": ["e3"]
+  },
+  "rationale": "The uplink dropped seconds before the 'no route to host' error, and restoring it fixed the incident. A 1% ranking flag cannot take down a network port."
+}

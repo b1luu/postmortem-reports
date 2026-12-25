@@ -1,0 +1,17 @@
+{
+  "id": "nightly_report_unknown_error",
+  "category": "no_clear_cause",
+  "log": [
+    "2026-05-27T01:00:00Z [reports] INFO nightly job started",
+    "2026-05-27T01:17:00Z [reports] ERROR job failed: unknown error",
+    "2026-05-27T01:20:00Z [opsgenie] alert fired sev4 nightly reports",
+    "2026-05-27T08:05:00Z [reports] INFO manual rerun finished",
+    "2026-05-27T08:06:00Z [reports] INFO incident resolved"
+  ],
+  "labels": {
+    "trigger": null,
+    "evidence_required": [],
+    "evidence_optional": []
+  },
+  "rationale": "The only failure line says 'unknown error', which is the symptom and not a cause. A rerun worked without a fix."
+}

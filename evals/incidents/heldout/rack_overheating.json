@@ -1,0 +1,18 @@
+{
+  "id": "rack_overheating",
+  "category": "failure_no_change",
+  "log": [
+    "2026-07-10T04:30:00Z [rack-12] WARN inlet temperature 41C, limit 35C",
+    "2026-07-10T04:44:00Z [rack-12] ERROR host cache-7 powered off: thermal shutdown",
+    "2026-07-10T04:44:15Z [session-store] ERROR cache-7 unreachable",
+    "2026-07-10T04:47:00Z [pagerduty] alert fired sev2 session errors",
+    "2026-07-10T05:20:00Z [rack-12] INFO cooling fixed, inlet temperature 24C",
+    "2026-07-10T05:31:00Z [session-store] INFO recovered"
+  ],
+  "labels": {
+    "trigger": ["e0"],
+    "evidence_required": ["e0", "e1"],
+    "evidence_optional": ["e2"]
+  },
+  "rationale": "The rack was over its temperature limit before the host shut down for heat."
+}

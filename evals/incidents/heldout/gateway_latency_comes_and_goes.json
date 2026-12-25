@@ -1,0 +1,17 @@
+{
+  "id": "gateway_latency_comes_and_goes",
+  "category": "no_clear_cause",
+  "log": [
+    "2026-07-13T20:00:00Z [gateway] WARN latency p99 3100ms",
+    "2026-07-13T20:04:00Z [gateway] INFO latency p99 180ms",
+    "2026-07-13T20:11:00Z [gateway] WARN latency p99 2900ms",
+    "2026-07-13T20:13:00Z [pagerduty] alert fired sev3 gateway latency",
+    "2026-07-13T20:19:00Z [gateway] INFO back to normal, no action taken"
+  ],
+  "labels": {
+    "trigger": null,
+    "evidence_required": [],
+    "evidence_optional": []
+  },
+  "rationale": "Latency rose and fell twice with no other events. The log measures the symptom and never explains it."
+}
