@@ -76,6 +76,14 @@ def test_id_quoted_by_a_later_error_links_the_change():
     assert link_strength(events[0], events[1], events) is None
 
 
+def test_failed_change_needs_another_failure_to_quote_its_id():
+    change = _ev(0, "2026-05-01T09:35:00Z", "billing", "deploy rel4471 failed")
+    onset = _ev(1, ONSET, "dns", "ERROR refused")
+    quoting = _ev(2, "2026-05-01T10:01:00Z", "dns", "ERROR bad record from rel4471")
+    assert link_strength(change, onset, [change, onset]) is None
+    assert link_strength(change, onset, [change, onset, quoting]) is Link.STRONG
+
+
 def test_strong_link_beats_a_more_recent_weak_one():
     events = [
         _ev(0, "2026-05-01T09:40:00Z", "dns", "deploy v1"),

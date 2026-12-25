@@ -96,26 +96,40 @@ def _utc_parts(text: str) -> _Parts | None:
     return (*utc.timetuple()[:6], utc.microsecond)
 
 
-def _fits(claim: _Parts, fact: _Parts) -> bool:
-    """Every part the claim states is stated, with the same value, by the fact."""
-    return all(c is None or c == f for c, f in zip(claim, fact, strict=True))
+class _Facts:
+    """Answers "does any fact state everything this claim states?" with a set lookup.
+
+    Reports and logs can both hold thousands of times, so comparing every
+    claim with every fact is too slow.
+    """
+
+    def __init__(self, facts: Iterable[_Parts]):
+        self._facts = set(facts)
+        self._by_stated: dict[tuple[int, ...], set[_Parts]] = {}
+
+    def support(self, claim: _Parts) -> bool:
+        stated = tuple(i for i, part in enumerate(claim) if part is not None)
+        if stated not in self._by_stated:
+            self._by_stated[stated] = {tuple(f[i] for i in stated) for f in self._facts}
+        return tuple(claim[i] for i in stated) in self._by_stated[stated]
 
 
 def _ungrounded_times(report: str, texts: Iterable[str], stamps: Iterable[str]) -> Iterator[str]:
     stamps = list(stamps)
-    in_utc = [parts for s in stamps if (parts := _utc_parts(s))]
+    utc_parts = [parts for s in stamps if (parts := _utc_parts(s))]
+    in_utc = _Facts(utc_parts)
     as_written = [r for t in [*texts, *stamps] for m in _TIME_RE.finditer(t) for r in _readings(m)]
+    in_any_form = _Facts([*utc_parts, *as_written])
     for match in _TIME_RE.finditer(report):
         text = match.group(0)
         if match["offset"]:
             # A stated offset fixes the instant, so compare instants.
             claimed = _utc_parts(text)
-            grounded = claimed is not None and any(
-                _fits(claimed if re.search(r":\d\d[.,]", text) else (*claimed[:6], None), f)
-                for f in in_utc
+            grounded = claimed is not None and in_utc.support(
+                claimed if re.search(r":\d\d[.,]", text) else (*claimed[:6], None)
             )
         else:
-            grounded = any(_fits(r, f) for r in _readings(match) for f in [*in_utc, *as_written])
+            grounded = any(in_any_form.support(r) for r in _readings(match))
         if not grounded:
             yield text
 
@@ -123,16 +137,16 @@ def _ungrounded_times(report: str, texts: Iterable[str], stamps: Iterable[str]) 
 # --- Services ---------------------------------------------------------------
 
 _GENERIC = {"service", "svc"}
-_SUFFIX = (
-    r"(?:svc|service|api|db|database|gateway|worker|proxy|cache|queue|consumer|producer"
-    r"|frontend|backend|server|broker|store|scheduler)"
+_SUFFIXES = frozenset(
+    "svc service api db database gateway worker proxy cache queue consumer producer "
+    "frontend backend server broker store scheduler".split()
 )
 _NAME = r"[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*"
 _QUOTE = r"[`*\"']*"
+_COMPOUND_RE = re.compile(r"\b[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)*")
+_THEN_SERVICE_RE = re.compile(rf"{_QUOTE}\s+service\b")
 _SERVICE_RES = (
-    re.compile(rf"\b(?P<name>{_NAME}[-_]{_SUFFIX})\b", re.IGNORECASE),
     re.compile(rf"\b[Tt]he\s+{_QUOTE}(?P<name>{_NAME}){_QUOTE}\s+service\b"),
-    re.compile(rf"\b(?P<name>[A-Za-z][A-Za-z0-9]*(?:[-_][A-Za-z0-9]+)+){_QUOTE}\s+service\b"),
     # A log-style "[name]" right after a timestamp; not "[x]" or "[P1]" elsewhere.
     re.compile(rf"[\dZ][`*]*\s+\[(?P<name>{_NAME})\]"),
 )
@@ -164,12 +178,30 @@ def _words(text: str) -> list[str]:
     return [w.rstrip("s") or w for w in words if w not in _GENERIC and w != "services"]
 
 
+def _compound_services(report: str) -> Iterator[tuple[int, str]]:
+    """Names like "billing-db", and any "billing-core service".
+
+    Each identifier is read once and then checked in code: one regex for all of
+    this backtracks badly on a long hyphenated string.
+    """
+    for m in _COMPOUND_RE.finditer(report):
+        parts = re.split(r"([-_])", m[0])  # name, separator, name, ...
+        if len(parts) == 1:
+            continue
+        ends = [i for i in range(2, len(parts), 2) if parts[i].lower() in _SUFFIXES]
+        if ends:
+            yield m.start(), "".join(parts[: ends[-1] + 1])
+        elif _THEN_SERVICE_RE.match(report, m.end()):
+            yield m.start(), m[0]
+
+
 def _ungrounded_services(report: str, texts: Iterable[str], names: Iterable[str]) -> Iterator[str]:
     known = [set(_words(name)) for name in names]
     descriptive = {w.rstrip("s") or w for w in _DESCRIPTIVE}
     fact_text = " ".join(f" {' '.join(_words(t))} |" for t in texts)
 
     found = [(m.start(), m["name"]) for pattern in _SERVICE_RES for m in pattern.finditer(report)]
+    found += _compound_services(report)
     for m in (m for pattern in _LIST_RES for m in pattern.finditer(report)):
         for item in re.split(r",|\band\b|[()]", m["names"]):
             name = item.strip(" *`_[]\"'")

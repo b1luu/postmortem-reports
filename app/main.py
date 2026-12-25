@@ -1,19 +1,22 @@
 import json
 import logging
+import sqlite3
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.db import (
+    check,
     create_pending_report,
     get_report,
     init_db,
     list_recent_reports,
     mark_failed,
+    mark_interrupted,
     save_report,
 )
 from app.graph import graph
@@ -28,6 +31,39 @@ logging.basicConfig(
 logger = logging.getLogger("postmortem.api")
 STATIC_DIR = Path(__file__).with_name("static")
 INDEX_HTML = STATIC_DIR / "index.html"
+MAX_BODY_BYTES = 1_000_000
+MAX_RUNS = 100
+INTERRUPTED = "The server restarted while this analysis was running. Submit it again."
+
+
+class LimitBodySize:
+    """Stop reading a request once it passes MAX_BODY_BYTES, and answer 413."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        declared = dict(scope["headers"]).get(b"content-length", b"")
+        size = 0
+
+        async def limited_receive():
+            nonlocal size
+            too_big = declared.isdigit() and int(declared) > MAX_BODY_BYTES
+            if not too_big:
+                message = await receive()
+                # Content-Length can be missing, so count what arrives too.
+                size += len(message.get("body", b""))
+                too_big = size > MAX_BODY_BYTES
+            if too_big:
+                raise HTTPException(413, f"input is larger than {MAX_BODY_BYTES} bytes")
+            return message
+
+        await self.app(scope, limited_receive, send)
+
+
+app.add_middleware(LimitBodySize)
 
 
 class AnalyzeRequest(BaseModel):
@@ -37,6 +73,19 @@ class AnalyzeRequest(BaseModel):
 @app.on_event("startup")
 def _startup() -> None:
     init_db()
+    # Analysis runs inside this process, so a run that is still pending has died.
+    interrupted = mark_interrupted(INTERRUPTED)
+    if interrupted:
+        logger.warning("marked_interrupted count=%d", interrupted)
+
+
+@app.get("/healthz")
+def healthz() -> dict:
+    try:
+        check()
+    except sqlite3.Error:
+        raise HTTPException(503, "database unavailable") from None
+    return {"status": "ok"}
 
 
 @app.get("/")
@@ -92,7 +141,7 @@ def samples() -> list[dict]:
 
 
 @app.get("/api/runs")
-def runs(limit: int = 20) -> list[dict]:
+def runs(limit: Annotated[int, Query(ge=1, le=MAX_RUNS)] = 20) -> list[dict]:
     rows = list_recent_reports(limit=limit)
     out: list[dict] = []
     for row in rows:
