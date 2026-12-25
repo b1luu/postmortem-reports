@@ -10,6 +10,7 @@ Paste incident text or logs into a minimal local UI, run analysis, and retrieve 
 - Runs a multi-step LangGraph analysis pipeline
 - Computes MTTD, MTTR, and total incident duration from the reconstructed timeline
 - Links the root cause to supporting evidence events with a confidence level
+- Blames a change only when the log ties it to the first failure: same service, one line naming the other's service, or an error quoting something the change touched. Older or weaker links get low confidence, and equally likely changes in different services give "no single trigger"
 - Produces a structured markdown postmortem with per-section quality gating
 - Loops back to the writer when the quality gate fails, passing the specific problems as feedback; the final attempt uses a deterministic template, so every run ends with a complete report
 - Fails review (without looping) when the analysis has nothing behind it: no events extracted, or no evidence for the root cause
@@ -195,6 +196,7 @@ Add `--out FILE` to save the result. The committed results are in `evals/baselin
 
 - **Trigger accuracy**: the named trigger is one the label accepts. An incident that
   parses to no events is always wrong.
+- **Accuracy when confident**: the same, over medium- and high-confidence answers only.
 - **Evidence precision / recall**: pooled over incidents that have a cause.
 - **Fallback rate** (LLM mode): how often a node's LLM path failed and the heuristic or
   template answered instead. `trigger_accuracy_llm_only` leaves those answers out.

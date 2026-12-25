@@ -4,19 +4,24 @@
   "dev": {
     "totals": {
       "trigger_accuracy": {
-        "hits": 7,
+        "hits": 12,
         "of": 16,
-        "rate": 0.438
+        "rate": 0.75
       },
       "trigger_accuracy_named": {
-        "hits": 7,
+        "hits": 11,
         "of": 13,
-        "rate": 0.538
+        "rate": 0.846
       },
       "trigger_accuracy_null": {
-        "hits": 0,
+        "hits": 1,
         "of": 3,
-        "rate": 0.0
+        "rate": 0.333
+      },
+      "trigger_accuracy_when_confident": {
+        "hits": 10,
+        "of": 13,
+        "rate": 0.769
       },
       "evidence_precision": {
         "hits": 30,
@@ -38,6 +43,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -47,9 +53,10 @@
       {
         "id": "cart_and_pricing_both_deployed",
         "category": "no_clear_cause",
-        "correct": false,
-        "trigger": "e1",
+        "correct": true,
+        "trigger": null,
         "expected_trigger": null,
+        "confidence": "low",
         "evidence": [
           "e2"
         ],
@@ -63,6 +70,7 @@
         "expected_trigger": [
           "e3"
         ],
+        "confidence": "medium",
         "evidence": [
           "e3",
           "e0",
@@ -73,11 +81,12 @@
       {
         "id": "dns_failure_after_billing_deploy",
         "category": "misleading_change",
-        "correct": false,
-        "trigger": "e0",
+        "correct": true,
+        "trigger": "e1",
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -92,6 +101,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2",
@@ -107,6 +117,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e1"
@@ -119,6 +130,7 @@
         "correct": false,
         "trigger": "e1",
         "expected_trigger": null,
+        "confidence": "low",
         "evidence": [
           "e1"
         ],
@@ -128,10 +140,11 @@
         "id": "orders_disk_full_near_marketing_deploy",
         "category": "misleading_change",
         "correct": false,
-        "trigger": "e1",
+        "trigger": "e2",
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e2",
           "e3"
@@ -146,6 +159,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -160,6 +174,7 @@
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e2"
@@ -169,11 +184,12 @@
       {
         "id": "resizer_memory_leak_after_release",
         "category": "clear_change",
-        "correct": false,
-        "trigger": "e3",
+        "correct": true,
+        "trigger": "e0",
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "low",
         "evidence": [
           "e3",
           "e4"
@@ -184,11 +200,12 @@
         "id": "search_column_dropped_by_migration",
         "category": "clear_change",
         "correct": true,
-        "trigger": "e1",
+        "trigger": "e0",
         "expected_trigger": [
           "e0",
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e2",
           "e3"
@@ -201,6 +218,7 @@
         "correct": false,
         "trigger": "e0",
         "expected_trigger": null,
+        "confidence": "medium",
         "evidence": [
           "e0",
           "e1",
@@ -211,11 +229,12 @@
       {
         "id": "sms_provider_outage_after_own_deploy",
         "category": "misleading_change",
-        "correct": false,
-        "trigger": "e0",
+        "correct": true,
+        "trigger": "e1",
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2",
@@ -226,11 +245,12 @@
       {
         "id": "switch_uplink_down_after_feature_flag",
         "category": "misleading_change",
-        "correct": false,
-        "trigger": "e0",
+        "correct": true,
+        "trigger": "e1",
         "expected_trigger": [
           "e1"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2",
@@ -246,6 +266,7 @@
         "expected_trigger": [
           "e0"
         ],
+        "confidence": "medium",
         "evidence": [
           "e1",
           "e2"
@@ -270,6 +291,11 @@
         "hits": 0,
         "of": 2,
         "rate": 0.0
+      },
+      "trigger_accuracy_when_confident": {
+        "hits": 2,
+        "of": 7,
+        "rate": 0.286
       },
       "evidence_precision": {
         "hits": 10,

@@ -5,6 +5,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from app.ranking import Link, link_strength
 from app.schemas import (
     ContributingFactor,
     ContributingFactors,
@@ -199,6 +200,9 @@ def validate_root_cause(
         cap = "low"
     else:
         cap = "medium" if strong == 2 else "high"
+    if kind == "suspected_change" and started_id in index:
+        if link_strength(trigger_ev, index[started_id], events) is not Link.STRONG:
+            cap = "low"
     confidence = min(draft.confidence, cap, key=_CONFIDENCE_ORDER.index)
 
     return RootCauseAnalysis(
