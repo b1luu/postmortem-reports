@@ -11,8 +11,9 @@ Paste incident text or logs into a minimal local UI, run analysis, and retrieve 
 - Computes MTTD, MTTR, and total incident duration from the reconstructed timeline
 - Links the root cause to supporting evidence events with a confidence level
 - Produces a structured markdown postmortem with per-section quality gating
-- Loops back to the writer when the quality gate fails, passing the missing sections as feedback; the final attempt uses a deterministic template, so every run ends with a complete report
+- Loops back to the writer when the quality gate fails, passing the specific problems as feedback; the final attempt uses a deterministic template, so every run ends with a complete report
 - Fails review (without looping) when the analysis has nothing behind it: no events extracted, or no evidence for the root cause
+- Rejects reports that name a timestamp or service the extracted facts do not contain
 - Reports parse coverage so input lines are never dropped silently
 - Stores generated reports in SQLite and exposes recent runs via API + UI sidebar
 - Exposes per-node source (`heuristic` / `llm` / `fallback`), duration, and error
@@ -148,7 +149,11 @@ Response fields:
   Lines without a timestamp (stack frames, `Caused by:`) are attached to the event
   before them as `detail`; anything that can't be placed is counted as dropped and
   noted in the report's Impact section.
-- `review_issues` — everything the review flagged (missing sections and blockers)
+- `review_issues` — everything the review flagged: missing sections, timestamps or
+  services that are not in the facts, and blockers. The check confirms that a time or
+  name exists in the facts, not that the sentence around it is true. It does not check
+  durations or counts, and it only catches service names in common forms (`billing-api`,
+  "the billing service", lists of services).
 - `review_blockers` — analysis problems a rewrite can't fix: no events extracted, or
   a root cause with no supporting evidence. They fail the review and end the run
   without looping back to the writer.

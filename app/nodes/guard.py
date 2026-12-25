@@ -3,6 +3,7 @@ import time
 
 from langchain_core.runnables import RunnableConfig
 
+from app.grounding import ungrounded_claims
 from app.runtime import attach_node_status
 from app.state import PostmortemState
 
@@ -37,14 +38,16 @@ def analysis_blockers(state: PostmortemState) -> list[str]:
 
 def guard_node(state: PostmortemState, config: RunnableConfig | None = None) -> PostmortemState:
     start = time.perf_counter()
-    missing = missing_sections(state.get("report_markdown", ""))
+    report = state.get("report_markdown", "")
+    # The writer can fix these, so they loop back to it as feedback.
+    fixable = missing_sections(report) + [str(c) for c in ungrounded_claims(report, state)]
     blockers = analysis_blockers(state)
     return attach_node_status(
         "guard",
         {
-            "review_issues": missing + blockers,
+            "review_issues": fixable + blockers,
             "review_blockers": blockers,
-            "review_passed": not missing and not blockers,
+            "review_passed": not fixable and not blockers,
         },
         source="heuristic",
         duration_s=time.perf_counter() - start,
