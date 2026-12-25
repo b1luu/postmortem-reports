@@ -9,6 +9,7 @@ class TimelineEvent(TypedDict, total=False):
     event: str
     source: str
     signals: list[str]  # Signal values; only on ordered_timeline entries
+    host: str  # only on events read from syslog
     detail: list[str]  # following lines with no timestamp (stack frames, etc.)
 
 
@@ -26,7 +27,8 @@ def _merge_dicts(left: dict[str, Any] | None, right: dict[str, Any] | None) -> d
 class PostmortemState(TypedDict, total=False):
     raw_input: str | dict[str, Any] | list[Any]
     incident: Incident
-    # lines_total / lines_parsed / lines_attached / lines_dropped / dropped_samples
+    # lines_total / lines_parsed / lines_attached / lines_dropped / dropped_samples,
+    # plus assumptions (list of sentences) when the parser had to guess something
     parse_coverage: dict[str, Any]
     root_cause: str
     root_cause_confidence: str
