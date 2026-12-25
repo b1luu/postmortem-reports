@@ -17,6 +17,7 @@ from app.timeutil import parse_ts
 
 MAX_EVENT_CHARS = 300
 MAX_FACTORS = 6
+REASONING_LABEL = "_Reasoning:_"
 NO_TRIGGER_TEXT = "No single triggering event identified"
 _TIMESTAMP_RE = re.compile(
     r"(?<![\d.:/-])\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2})?)?"
@@ -277,7 +278,7 @@ def render_root_cause(
     if symptom_ev is not None:
         symptom = _clean(display_text(str(symptom_ev.get("event", ""))))
         line += f" First symptom: {symptom}{_at(symptom_ev)}."
-    return f"{line}\n\n_Reasoning:_ {analysis['reasoning']}"
+    return f"{line}\n\n{REASONING_LABEL} {analysis['reasoning']}"
 
 
 def evidence_item(ev: Mapping) -> dict[str, Any]:
